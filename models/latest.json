@@ -1,5 +1,5 @@
 {
- "version": "HL-V1.2.20261130",
+ "version": "HL-V1.2.20261201",
  "features": [
   "mus_form",
   "mus_cons",
@@ -999,7 +999,7 @@
   "min_stake": 1.0,
   "s4_min_stake": 3.0
  },
- "trained_at": "2026-11-30T15:24:53Z",
+ "trained_at": "2026-12-01T06:54:54Z",
  "top_features": {
   "TROT": [
    [
