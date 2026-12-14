@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partie placé favoris</title>
+<meta name="claude:search" content="Suivi d'une partie fictive de paris hippiques placés sur les favoris, partie de 500 euros. Montre le capital, la courbe jour par jour et la liste des paris avec leur résultat. Ressemble à un relevé de compte ou à un tableau de suivi de stratégie.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b10);--ink:light-dark(#0b0b10,#f2f2f2);--mute:light-dark(#5b5b66,#a0a0aa);--mint:light-dark(#b8f5d0,#b8f5d0);--line:light-dark(#e6e6ea,#24242c);--red:light-dark(#c0362c,#ff8a7f);--grn:light-dark(#0b7a46,#7fe3ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:52vh}
+.field{background:var(--mint);color:#0b0b10;padding:36px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.field h1{font-size:clamp(28px,4vw,44px)}.big{font-size:clamp(56px,10vw,112px);font-weight:700}
+.field p{margin:0;max-width:34em}.chart{padding:28px;display:flex;flex-direction:column;gap:10px}
+.chart svg{width:100%;flex:1;min-height:220px}.lab{color:var(--mute);font-size:14px}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="top">
+ <div class="field">
+  <h1>Partie fictive, placé sur les favoris</h1>
+  <div><div class="big" id="cap"></div><div id="pnl" style="font-weight:600"></div></div>
+  <p>500 € fictifs depuis le 14 décembre 2026. Règle figée le 19/11 : décision 2 minutes avant le départ, mise de 2 % du capital, réglée au rapport placé officiel.</p>
+ </div>
+ <div class="chart"><div class="lab">Capital en fin de journée (€)</div><svg id="curve" role="img" aria-label="Courbe du capital"></svg><div class="lab" id="upd"></div></div>
+</section>
+<style>
+.figs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}.figs div{flex:1 1 150px;padding:18px 20px;border-right:1px solid var(--line)}
+.figs b{display:block;font:700 28px "Space Grotesk",sans-serif}.figs span{color:var(--mute);font-size:14px}
+</style>
+<section class="figs wrap" id="figs"></section>
+<style>
+.list{padding:28px 20px 48px}.list h2{font-size:28px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}.w{color:var(--grn);font-weight:600}.l{color:var(--red)}.p{color:var(--mute)}
+.note{color:var(--mute);font-size:14px;max-width:70em;margin-top:18px}
+</style>
+<section class="list wrap">
+ <h2>Paris</h2>
+ <table class="stack"><thead><tr><th>Date</th><th>Course</th><th>Cheval</th><th>Rapport min H-2</th><th>Mise</th><th>Résultat</th><th>Gain net</th></tr></thead><tbody id="rows"></tbody></table>
+ <p class="note">Paris fictifs, aucun argent réel. Les paris sont calculés chaque soir à partir des cotes relevées 2 minutes avant chaque départ : aucune information postérieure à ce moment n'entre dans la décision. Test arrêté définitivement si le rendement reste sous +5 % après 300 paris (test hors échantillon commencé le 20/11).</p>
+</section>
+<script id="d" type="application/json">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('d').textContent),S=D.summary;
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v==null?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const sg=v=>(v>0?'+':'')+eur(v);
+document.getElementById('cap').textContent=eur(S.capital);
+document.getElementById('pnl').textContent=sg(S.pnl)+' depuis le départ';
+document.getElementById('upd').textContent='Mis à jour le '+S.updated;
+const figs=[[S.n,'paris réglés'],[S.won,'placés'],[S.n?Math.round(S.won/S.n*100)+' %':'—','taux de réussite'],[S.roi==null?'—':(S.roi>0?'+':'')+(S.roi*100).toFixed(1)+' %','rendement'],[S.pending,'en attente']];
+document.getElementById('figs').innerHTML=figs.map(([v,l])=>`<div><b>${e(v)}</b><span>${e(l)}</span></div>`).join('');
+const st={'PLACÉ':'w','PERDU':'l','EN ATTENTE':'p','REMBOURSÉ':'p'};
+const rows=[...D.bets].reverse();
+document.getElementById('rows').innerHTML=rows.length?rows.map(b=>`<tr><td>${e(b.date.split('-').reverse().slice(0,2).join('/'))}</td><td>${e(b.meeting)} ${e(b.rc)}</td><td>n°${e(b.num)} ${e(b.horse)}</td><td>${e(b.min_rapport)}</td><td>${eur(b.stake)}</td><td class="${st[b.status]||''}">${e(b.status)}${b.rapport?' · '+e(b.rapport):''}</td><td class="${b.pnl>0?'w':b.pnl<0?'l':''}">${b.pnl==null?'—':sg(b.pnl)}</td></tr>`).join(''):'<tr><td colspan="7" class="p">Aucun pari encore : la partie démarre aujourd\'hui, les premiers paris apparaissent après la clôture du soir.</td></tr>';
+const svg=document.getElementById('curve');
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight||240,pts=[500,...D.days.filter(d=>d.end!=null).map(d=>d.end)];
+ const lo=Math.min(...pts,480),hi=Math.max(...pts,520),x=i=>16+i*(W-32)/Math.max(1,pts.length-1),y=v=>H-20-(v-lo)/(hi-lo)*(H-40);
+ const base=y(500);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/><text x="4" y="${base-6}" font-size="13" fill="currentColor" fill-opacity=".6">500 €</text>`+
+ (pts.length>1?`<polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${pts.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`:'')+
+ pts.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="currentColor"/>`).join('');};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}</script>
+</body></html>
