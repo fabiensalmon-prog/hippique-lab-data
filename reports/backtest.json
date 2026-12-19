@@ -1563,7 +1563,7 @@
    "delta_rho_final": -0.0001341311852768312
   }
  ],
- "built_at": "2026-12-19T15:58:04Z",
+ "built_at": "2026-12-19T19:53:02Z",
  "n_races": 125327,
  "summary": {
   "races_oos": 40444,
@@ -1673,7 +1673,7 @@
     "DEUX_SUR_QUATRE": false
    }
   },
-  "seconds": 885
+  "seconds": 758
  },
  "bets_sample": [
   {
